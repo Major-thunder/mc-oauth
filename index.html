@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Redirect to MegaClock</title>
+</head>
+<body>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get('code');
+        const error = urlParams.get('error');
+
+        if (error) {
+            alert('Ошибка авторизации: ' + error);
+            window.close();
+        } else if (code) {
+            // Перенаправляем в приложение
+            window.location.href = 'mega_clock://payment?code=' + code;
+        } else {
+            document.write('<h3>Перенаправление в приложение...</h3>');
+            setTimeout(() => {
+                window.location.href = 'mega_clock://payment';
+            }, 1000);
+        }
+    </script>
+    <p>Если перенаправление не сработало, <a href="mega_clock://payment">нажмите сюда</a>.</p>
+</body>
+</html>
