@@ -1,27 +1,57 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Redirect to MegaClock</title>
+    <title>Авторизация</title>
 </head>
 <body>
+    <div id="content">
+        <h3>Перенаправление в приложение...</h3>
+        <p>Если перенаправление не сработало автоматически, <a href="#" id="manual-link">нажмите сюда</a>.</p>
+    </div>
+
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const code = urlParams.get('code');
         const error = urlParams.get('error');
 
+        function redirectToApp(codeParam) {
+            const redirectUrl = codeParam
+                ? 'app://auth?code=' + encodeURIComponent(codeParam)
+                : 'app://auth';
+
+            try {
+                window.location.href = redirectUrl;
+                // Если редирект не сработал, показываем сообщение
+                setTimeout(() => {
+                    showFallbackMessage();
+                }, 2000);
+            } catch (e) {
+                showFallbackMessage();
+            }
+        }
+
+        function showFallbackMessage() {
+            document.getElementById('content').innerHTML = `
+                <h3 style="color: #d32f2f;">Автоматическое перенаправление не сработало</h3>
+                <p>Пожалуйста, вернитесь в приложение вручную.</p>
+                <button onclick="window.close()" style="padding: 10px; background: #1976d2; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                    Закрыть страницу
+                </button>
+            `;
+        }
+
         if (error) {
             alert('Ошибка авторизации: ' + error);
-            window.close();
+            showFallbackMessage();
         } else if (code) {
-            // Перенаправляем в приложение
-            window.location.href = 'mega_clock://payment?code=' + code;
+            redirectToApp(code);
         } else {
-            document.write('<h3>Перенаправление в приложение...</h3>');
-            setTimeout(() => {
-                window.location.href = 'mega_clock://payment';
-            }, 1000);
+            // Если нет ни кода, ни ошибки — показываем кнопку ручного редиректа
+            document.getElementById('manual-link').addEventListener('click', function(e) {
+                e.preventDefault();
+                redirectToApp();
+            });
         }
     </script>
-    <p>Если перенаправление не сработало, <a href="mega_clock://payment">нажмите сюда</a>.</p>
 </body>
 </html>
