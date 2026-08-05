@@ -19,7 +19,6 @@
             border-radius: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
-        .success { color: #388e3c; }
         .error { color: #d32f2f; }
         button {
             padding: 12px 24px;
@@ -30,13 +29,6 @@
             cursor: pointer;
             font-size: 16px;
             margin-top: 10px;
-        }
-        a {
-            color: #1976d2;
-            text-decoration: none;
-        }
-        a:hover {
-            text-decoration: underline;
         }
     </style>
 </head>
@@ -55,26 +47,18 @@
         const code = urlParams.get('code');
         const error = urlParams.get('error');
 
-        function redirectToApp(codeParam) {
-            const redirectUrl = codeParam
-                ? 'app://auth?code=' + encodeURIComponent(codeParam)
-                : 'app://auth';
-
-            // Показываем сообщение о попытке редиректа
-            document.getElementById('status-message').textContent = 'Выполняется переход в приложение...';
-            document.getElementById('instruction').style.display = 'none';
-
-            // Создаём невидимую ссылку для редиректа — это предотвращает ошибки в консоли
-            const link = document.createElement('a');
-            link.href = redirectUrl;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-
-            // Через 3 секунды показываем кнопку ручного возврата, если редирект не сработал
-            setTimeout(() => {
+        function safeRedirect(url) {
+            try {
+                // Создаём невидимую ссылку — это минимизирует сообщения в консоли
+                const link = document.createElement('a');
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                console.warn('Авторедирект не удался, показываем запасной вариант:', e);
                 showManualFallback();
-            }, 3000);
+            }
         }
 
         function showManualFallback() {
@@ -92,14 +76,12 @@
             document.getElementById('error-section').style.display = 'block';
             document.getElementById('instruction').style.display = 'none';
         } else if (code) {
-            // Если есть код авторизации — пытаемся перенаправить
-            redirectToApp(code);
+            // Автоматический редирект с кодом
+            const redirectUrl = 'app://auth?code=' + encodeURIComponent(code);
+            safeRedirect(redirectUrl);
         } else {
-            // Если нет ни кода, ни ошибки — показываем ссылку для ручного редиректа
-            document.getElementById('manual-link').addEventListener('click', function(e) {
-                e.preventDefault();
-                redirectToApp();
-            });
+            // Автоматический редирект без кода
+            safeRedirect('app://auth');
         }
     </script>
 </body>
