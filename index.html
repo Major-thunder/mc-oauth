@@ -2,11 +2,50 @@
 <html>
 <head>
     <title>Авторизация</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .success { color: #388e3c; }
+        .error { color: #d32f2f; }
+        button {
+            padding: 12px 24px;
+            background: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        a {
+            color: #1976d2;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
-    <div id="content">
-        <h3>Перенаправление в приложение...</h3>
-        <p>Если перенаправление не сработало автоматически, <a href="#" id="manual-link">нажмите сюда</a>.</p>
+    <div class="container">
+        <h3 id="status-message">Перенаправление в приложение...</h3>
+        <p id="instruction">Если перенаправление не сработало автоматически, <a href="#" id="manual-link">нажмите сюда</a>.</p>
+        <div id="error-section" style="display: none;">
+            <p id="error-message" class="error"></p>
+            <button onclick="window.close()">Закрыть страницу</button>
+        </div>
     </div>
 
     <script>
@@ -20,33 +59,40 @@
                 : 'app://auth';
 
             try {
+                // Показываем сообщение о попытке редиректа
+                document.getElementById('status-message').textContent = 'Выполняется переход в приложение...';
+                document.getElementById('instruction').style.display = 'none';
+
                 window.location.href = redirectUrl;
-                // Если редирект не сработал, показываем сообщение
+
+                // Через 3 секунды показываем кнопку ручного возврата, если редирект не сработал
                 setTimeout(() => {
-                    showFallbackMessage();
-                }, 2000);
+                    showManualFallback();
+                }, 3000);
             } catch (e) {
-                showFallbackMessage();
+                showManualFallback();
             }
         }
 
-        function showFallbackMessage() {
-            document.getElementById('content').innerHTML = `
-                <h3 style="color: #d32f2f;">Автоматическое перенаправление не сработало</h3>
+        function showManualFallback() {
+            document.getElementById('status-message').textContent = 'Автоматическое перенаправление не сработало';
+            document.getElementById('instruction').innerHTML = `
                 <p>Пожалуйста, вернитесь в приложение вручную.</p>
-                <button onclick="window.close()" style="padding: 10px; background: #1976d2; color: white; border: none; border-radius: 4px; cursor: pointer;">
-                    Закрыть страницу
-                </button>
+                <button onclick="window.close()">Закрыть страницу</button>
             `;
         }
 
+        // Обработка ошибок авторизации
         if (error) {
-            alert('Ошибка авторизации: ' + error);
-            showFallbackMessage();
+            document.getElementById('status-message').textContent = 'Ошибка авторизации';
+            document.getElementById('error-message').textContent = 'Причина: ' + error;
+            document.getElementById('error-section').style.display = 'block';
+            document.getElementById('instruction').style.display = 'none';
         } else if (code) {
+            // Если есть код авторизации — пытаемся перенаправить
             redirectToApp(code);
         } else {
-            // Если нет ни кода, ни ошибки — показываем кнопку ручного редиректа
+            // Если нет ни кода, ни ошибки — показываем ссылку для ручного редиректа
             document.getElementById('manual-link').addEventListener('click', function(e) {
                 e.preventDefault();
                 redirectToApp();
